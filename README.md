@@ -78,6 +78,15 @@ Rails.root.join(
 ).write(json)
 ```
 
+PO headers are included by default. To omit translator names, contact details
+and other source headers from public output, pass `include_headers: false` to
+`generate_for_jed` or `generate_for_json`. Translations and the `lang`, `domain`
+and `plural_forms` fields used by Jed are preserved.
+
+```ruby
+PoToJson.new("app.po").generate_for_jed("de", include_headers: false)
+```
+
 The javascript file generated has a global "locales" object with an attribute
 corresponding to the generated language:
 
