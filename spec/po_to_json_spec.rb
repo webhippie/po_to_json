@@ -120,6 +120,30 @@ describe PoToJson do
     end
   end
 
+  describe "PO header options" do
+    it "keeps only the Jed metadata and translations when headers are disabled" do
+      output = po_to_json.generate_for_json("de", domain: "site", include_headers: false)
+      messages = JSON.parse(output)["locale_data"]["site"]
+
+      expect(messages[""].keys).to contain_exactly("lang", "domain", "plural_forms")
+      expect(messages[""]["lang"]).to eq("de")
+      expect(messages[""]["domain"]).to eq("site")
+      expect(messages[""]["plural_forms"]).to eq("nplurals=2; plural=(n != 1);")
+      expect(messages["1 Axis"]).to eq(["1 Achse", "%{num} Achsen"])
+    end
+
+    it "does not leak or discard headers across calls on the same converter" do
+      expect(po_to_json.generate_for_jed("de")).to include("Last-Translator", "Language-Team")
+
+      filtered = po_to_json.generate_for_jed("de", include_headers: false, pretty: true)
+      expect(filtered).not_to include("Last-Translator")
+      expect(filtered).not_to include("Language-Team")
+      expect(filtered).to include("plural_forms")
+
+      expect(po_to_json.generate_for_json("de")).to include("Last-Translator", "Language-Team")
+    end
+  end
+
   describe "generate jed compatible" do
     describe "with minified output" do
       subject do

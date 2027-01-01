@@ -50,9 +50,9 @@ class PoToJson
 
   def generate_for_json(language, overwrite = {})
     @options = parse_options(overwrite.merge(language: language))
-    @parsed ||= inject_meta(parse_document)
+    @parsed ||= parse_document
 
-    build_json_for(build_jed_for(@parsed))
+    build_json_for(build_jed_for(inject_meta(@parsed)))
   end
 
   def parse_document
@@ -182,6 +182,7 @@ class PoToJson
   def parse_options(options)
     defaults = {
       pretty: false,
+      include_headers: true,
       domain: "app",
       variable: "locales",
       variable_locale_scope: true
@@ -191,11 +192,12 @@ class PoToJson
   end
 
   def inject_meta(hash)
-    hash[""]["lang"] ||= options[:language]
-    hash[""]["domain"] ||= options[:domain]
-    hash[""]["plural_forms"] ||= hash[""]["Plural-Forms"]
+    meta = options[:include_headers] ? hash[""].dup : {}
+    meta["lang"] ||= options[:language]
+    meta["domain"] ||= options[:domain]
+    meta["plural_forms"] ||= hash[""]["plural_forms"] || hash[""]["Plural-Forms"]
 
-    hash
+    hash.merge("" => meta)
   end
 
   def build_header_for(line)
